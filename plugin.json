@@ -1,10 +1,12 @@
 {
-    "id": "com.mattermost.plugin-starter-template",
-    "name": "Plugin Starter Template",
-    "description": "This plugin serves as a starting point for writing a Mattermost plugin.",
-    "homepage_url": "https://github.com/mattermost/mattermost-plugin-starter-template",
-    "support_url": "https://github.com/mattermost/mattermost-plugin-starter-template/issues",
+    "id": "com.mattermost.pwdhelper",
+    "name": "Mattermost Password Helper",
+    "description": "Watches Mattermost authentication failure logs and sends a guide email once per user per day.",
+    "homepage_url": "https://github.com/hkjang/mattermost-pwdhelper-plugin",
+    "support_url": "https://github.com/hkjang/mattermost-pwdhelper-plugin/issues",
+    "release_notes_url": "https://github.com/hkjang/mattermost-pwdhelper-plugin/releases",
     "icon_path": "assets/starter-template-icon.svg",
+    "version": "1.0.0",
     "min_server_version": "6.2.1",
     "server": {
         "executables": {
@@ -15,12 +17,42 @@
             "windows-amd64": "server/dist/plugin-windows-amd64.exe"
         }
     },
-    "webapp": {
-        "bundle_path": "webapp/dist/main.js"
-    },
     "settings_schema": {
-        "header": "",
+        "header": "Monitor a Mattermost log file and email a login guide when password failures are detected.",
         "footer": "",
-        "settings": []
+        "settings": [
+            {
+                "key": "LogFilePath",
+                "display_name": "Log File Path",
+                "type": "text",
+                "help_text": "Absolute path to the Mattermost log file to watch.",
+                "placeholder": "/var/log/gitlab/mattermost/current",
+                "default": "/var/log/gitlab/mattermost/current"
+            },
+            {
+                "key": "GuideURL",
+                "display_name": "Guide URL",
+                "type": "text",
+                "help_text": "URL included in the email that tells users how to recover from login failures.",
+                "placeholder": "https://docs.example.com/mattermost-login-guide",
+                "default": ""
+            },
+            {
+                "key": "GuideMessage",
+                "display_name": "Guide Message",
+                "type": "textarea",
+                "help_text": "Email message shown above the guide URL.",
+                "placeholder": "로그인 실패가 감지되어 안내 문서를 전달드립니다. 아래 가이드를 확인해 주세요.",
+                "default": "로그인 실패가 감지되어 안내 문서를 전달드립니다. 아래 가이드를 확인해 주세요."
+            },
+            {
+                "key": "MatchMessageSubstring",
+                "display_name": "Matched msg Substring",
+                "type": "text",
+                "help_text": "Case-insensitive substring that must appear in the log line's msg field.",
+                "placeholder": "password was incorrect",
+                "default": "password was incorrect"
+            }
+        ]
     }
 }

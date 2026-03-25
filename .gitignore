@@ -1,7 +1,10 @@
 bin/
 dist/
+server/dist/
 webapp/src/manifest.ts
 server/manifest.go
+.gocache/
+.gotmp/
 
 # Mac
 .DS_Store

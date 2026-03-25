@@ -2,8 +2,16 @@ package main
 
 import (
 	"reflect"
+	"strings"
 
 	"github.com/pkg/errors"
+)
+
+const (
+	defaultLogFilePath           = "/var/log/gitlab/mattermost/current"
+	defaultGuideMessage          = "로그인 실패가 감지되어 안내 문서를 전달드립니다. 아래 가이드를 확인해 주세요."
+	defaultMatchMessageSubstring = "password was incorrect"
+	loginGuideEmailSubject       = "계정 로그인 안내"
 )
 
 // configuration captures the plugin's external configuration as exposed in the Mattermost server
@@ -17,13 +25,45 @@ import (
 //
 // If you add non-reference types to your configuration struct, be sure to rewrite Clone as a deep
 // copy appropriate for your types.
-type configuration struct{}
+type configuration struct {
+	LogFilePath           string `json:"LogFilePath"`
+	GuideURL              string `json:"GuideURL"`
+	GuideMessage          string `json:"GuideMessage"`
+	MatchMessageSubstring string `json:"MatchMessageSubstring"`
+}
 
 // Clone shallow copies the configuration. Your implementation may require a deep copy if
 // your configuration has reference types.
 func (c *configuration) Clone() *configuration {
 	clone := *c
 	return &clone
+}
+
+func (c *configuration) setDefaults() {
+	c.LogFilePath = strings.TrimSpace(c.LogFilePath)
+	c.GuideURL = strings.TrimSpace(c.GuideURL)
+	c.GuideMessage = strings.TrimSpace(c.GuideMessage)
+	c.MatchMessageSubstring = strings.TrimSpace(c.MatchMessageSubstring)
+
+	if c.LogFilePath == "" {
+		c.LogFilePath = defaultLogFilePath
+	}
+	if c.GuideMessage == "" {
+		c.GuideMessage = defaultGuideMessage
+	}
+	if c.MatchMessageSubstring == "" {
+		c.MatchMessageSubstring = defaultMatchMessageSubstring
+	}
+}
+
+func (c *configuration) missingRequiredFields() []string {
+	var missing []string
+
+	if strings.TrimSpace(c.GuideURL) == "" {
+		missing = append(missing, "GuideURL")
+	}
+
+	return missing
 }
 
 // getConfiguration retrieves the active configuration under lock, making it safe to use
@@ -76,7 +116,9 @@ func (p *Plugin) OnConfigurationChange() error {
 		return errors.Wrap(err, "failed to load plugin configuration")
 	}
 
+	configuration.setDefaults()
 	p.setConfiguration(configuration)
+	p.restartLogWatcher(configuration)
 
 	return nil
 }

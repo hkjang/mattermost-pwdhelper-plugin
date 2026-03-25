@@ -1,223 +1,69 @@
-# Plugin Starter Template
+# Mattermost Password Helper Plugin
 
-[![Build Status](https://github.com/mattermost/mattermost-plugin-starter-template/actions/workflows/ci.yml/badge.svg)](https://github.com/mattermost/mattermost-plugin-starter-template/actions/workflows/ci.yml)
-[![E2E Status](https://github.com/mattermost/mattermost-plugin-starter-template/actions/workflows/e2e.yml/badge.svg)](https://github.com/mattermost/mattermost-plugin-starter-template/actions/workflows/e2e.yml)
+Mattermost 인증 실패 로그를 감시해서, 특정 `msg` 문구가 포함된 로그인 실패가 감지되면 사용자에게 가이드 메일을 하루 1회만 보내는 서버 전용 플러그인입니다.
 
-This plugin serves as a starting point for writing a Mattermost plugin. Feel free to base your own plugin off this repository.
+## 동작 방식
 
-To learn more about plugins, see [our plugin documentation](https://developers.mattermost.com/extend/plugins/).
+1. 설정된 로그 파일을 tail 방식으로 감시합니다.
+2. 새 줄이 들어오면 JSON으로 파싱합니다.
+3. `msg` 필드에 설정된 문구가 포함되어 있는지 확인합니다.
+4. `username` 필드를 추출합니다.
+5. `guide-mail:{username}:{yyyy-mm-dd}` 키로 오늘 이미 발송했는지 확인합니다.
+6. 미발송이면 Mattermost 사용자 정보를 조회해 이메일 주소를 찾습니다.
+7. 설정된 안내 메시지와 가이드 URL을 포함한 메일을 발송합니다.
+8. 발송 이력을 KV Store에 저장해 같은 날 중복 발송을 막습니다.
 
-This template requires node v16 and npm v8. You can download and install nvm to manage your node versions by following the instructions [here](https://github.com/nvm-sh/nvm). Once you've setup the project simply run `nvm i` within the root folder to use the suggested version of node.
+## 관리자 설정
 
-## Getting Started
-Use GitHub's template feature to make a copy of this repository by clicking the "Use this template" button.
+Mattermost 시스템 콘솔에서 아래 값을 설정할 수 있습니다.
 
-Alternatively shallow clone the repository matching your plugin name:
-```
-git clone --depth 1 https://github.com/mattermost/mattermost-plugin-starter-template com.example.my-plugin
-```
+| 키 | 설명 | 기본값 |
+| --- | --- | --- |
+| `LogFilePath` | 감시할 Mattermost 로그 파일 절대 경로 | `/var/log/gitlab/mattermost/current` |
+| `GuideURL` | 메일에 포함할 가이드 문서 URL | 없음, 설정 필수 |
+| `GuideMessage` | 메일 본문 안내 메시지 | `로그인 실패가 감지되어 안내 문서를 전달드립니다. 아래 가이드를 확인해 주세요.` |
+| `MatchMessageSubstring` | 로그의 `msg` 필드에서 찾을 문구 | `password was incorrect` |
 
-Note that this project uses [Go modules](https://github.com/golang/go/wiki/Modules). Be sure to locate the project outside of `$GOPATH`.
+`GuideURL`이 비어 있으면 워처는 자동으로 비활성화되고, 설정이 채워지면 즉시 다시 시작됩니다.
 
-Edit the following files:
-1. `plugin.json` with your `id`, `name`, and `description`:
-```json
-{
-    "id": "com.example.my-plugin",
-    "name": "My Plugin",
-    "description": "A plugin to enhance Mattermost."
-}
-```
+## 메일/중복 방지
 
-2. `go.mod` with your Go module path, following the `<hosting-site>/<repository>/<module>` convention:
-```
-module github.com/example/my-plugin
-```
+- 메일 제목: `계정 로그인 안내`
+- 본문: 설정한 안내 메시지 + 설정한 가이드 URL
+- 중복 방지 키: `guide-mail:{username}:{yyyy-mm-dd}`
+- 실패 처리: 메일 발송 실패 또는 사용자 조회 실패 시 예약 키를 해제해서 다음 로그에서 재시도할 수 있게 했습니다.
+- 보관 정책: 발송 이력은 7일 뒤 자동 만료됩니다.
 
-3. Replace all occurrences of `github.com/mattermost/mattermost-plugin-starter-template` in the codebase with your Go module path:
-```bash
-sed -i '' 's|github.com/mattermost/mattermost-plugin-starter-template|github.com/example/my-plugin|g' server/*.go
-```
+## 빌드
 
-4. Replace `.golangci.yml` `local-prefixes` attribute with your Go module path:
-```yml
-linters-settings:
-  # [...]
-  goimports:
-    local-prefixes: github.com/example/my-plugin
+서버 전용 플러그인이므로 Node/NPM 없이 Go만으로 빌드할 수 있습니다.
+
+```powershell
+go run .\build\manifest apply
+go test ./...
 ```
 
-5. Build your plugin:
-```
-make
-```
+멀티 아키텍처 바이너리와 배포용 tar.gz를 만들 때는 기존 번들링 대신 Go 기반 패키저를 사용합니다.
 
-This will produce a single plugin file (with support for multiple architectures) for upload to your Mattermost server:
-
-```
-dist/com.example.my-plugin.tar.gz
-```
-
-## Development
-
-To avoid having to manually install your plugin, build and deploy your plugin using one of the following options. In order for the below options to work, you must first enable plugin uploads via your config.json or API and restart Mattermost.
-
-```json
-    "PluginSettings" : {
-        ...
-        "EnableUploads" : true
-    }
+```powershell
+go build -buildvcs=false -trimpath -o server/dist/plugin-linux-amd64 ./server
+go build -buildvcs=false -trimpath -o server/dist/plugin-linux-arm64 ./server
+go build -buildvcs=false -trimpath -o server/dist/plugin-darwin-amd64 ./server
+go build -buildvcs=false -trimpath -o server/dist/plugin-darwin-arm64 ./server
+go build -buildvcs=false -trimpath -o server/dist/plugin-windows-amd64.exe ./server
+go run .\build\packager
 ```
 
-### Development guidance
+생성 파일:
 
-1. Fewer packages is better: default to the main package unless there's good reason for a new package.
-
-2. Coupling implies same package: don't jump through hoops to break apart code that's naturally coupled.
-
-3. New package for a new interface: a classic example is the sqlstore with layers for monitoring performance, caching and mocking.
-
-4. New package for upstream integration: a discrete client package for interfacing with a 3rd party is often a great place to break out into a new package
-
-### Modifying the server boilerplate
-
-The server code comes with some boilerplate for creating an api, using slash commands, accessing the kvstore and using the cluster package for jobs.
-
-#### Api
-
-api.go implements the ServeHTTP hook which allows the plugin to implement the http.Handler interface. Requests destined for the `/plugins/{id}` path will be routed to the plugin. This file also contains a sample `HelloWorld` endpoint that is tested in plugin_test.go.
-
-#### Command package
-
-This package contains the boilerplate for adding a slash command and an instance of it is created in the `OnActivate` hook in plugin.go. If you don't need it you can delete the package and remove any reference to `commandClient` in plugin.go. The package also contains an example of how to create a mock for testing.
-
-#### KVStore package
-
-This is a central place for you to access the KVStore methods that are available in the `pluginapi.Client`. The package contains an interface for you to define your methods that will wrap the KVStore methods. An instance of the KVStore is created in the `OnActivate` hook.
-
-### Deploying with Local Mode
-
-If your Mattermost server is running locally, you can enable [local mode](https://docs.mattermost.com/administration/mmctl-cli-tool.html#local-mode) to streamline deploying your plugin. Edit your server configuration as follows:
-
-```json
-{
-    "ServiceSettings": {
-        ...
-        "EnableLocalMode": true,
-        "LocalModeSocketLocation": "/var/tmp/mattermost_local.socket"
-    },
-}
+```text
+dist/com.mattermost.pwdhelper-1.0.0.tar.gz
 ```
 
-and then deploy your plugin:
-```
-make deploy
-```
+## 실행 권한 보정
 
-You may also customize the Unix socket path:
-```bash
-export MM_LOCALSOCKETPATH=/var/tmp/alternate_local.socket
-make deploy
-```
+Windows에서 tar.gz를 만들면 리눅스 실행 비트가 사라지는 문제가 자주 생깁니다. 이 저장소의 `build/packager`는 아카이브 안의 `server/dist/*` 파일을 강제로 `0755`로 기록하므로, Linux Mattermost 서버에 업로드했을 때 실행 권한 문제를 줄일 수 있습니다.
 
-If developing a plugin with a webapp, watch for changes and deploy those automatically:
-```bash
-export MM_SERVICESETTINGS_SITEURL=http://localhost:8065
-export MM_ADMIN_TOKEN=j44acwd8obn78cdcx7koid4jkr
-make watch
-```
+## 배포
 
-### Deploying with credentials
-
-Alternatively, you can authenticate with the server's API with credentials:
-```bash
-export MM_SERVICESETTINGS_SITEURL=http://localhost:8065
-export MM_ADMIN_USERNAME=admin
-export MM_ADMIN_PASSWORD=password
-make deploy
-```
-
-or with a [personal access token](https://docs.mattermost.com/developer/personal-access-tokens.html):
-```bash
-export MM_SERVICESETTINGS_SITEURL=http://localhost:8065
-export MM_ADMIN_TOKEN=j44acwd8obn78cdcx7koid4jkr
-make deploy
-```
-
-### Releasing new versions
-
-The version of a plugin is determined at compile time, automatically populating a `version` field in the [plugin manifest](plugin.json):
-* If the current commit matches a tag, the version will match after stripping any leading `v`, e.g. `1.3.1`.
-* Otherwise, the version will combine the nearest tag with `git rev-parse --short HEAD`, e.g. `1.3.1+d06e53e1`.
-* If there is no version tag, an empty version will be combined with the short hash, e.g. `0.0.0+76081421`.
-
-To disable this behaviour, manually populate and maintain the `version` field.
-
-## How to Release
-
-To trigger a release, follow these steps:
-
-1. **For Patch Release:** Run the following command:
-    ```
-    make patch
-    ```
-   This will release a patch change.
-
-2. **For Minor Release:** Run the following command:
-    ```
-    make minor
-    ```
-   This will release a minor change.
-
-3. **For Major Release:** Run the following command:
-    ```
-    make major
-    ```
-   This will release a major change.
-
-4. **For Patch Release Candidate (RC):** Run the following command:
-    ```
-    make patch-rc
-    ```
-   This will release a patch release candidate.
-
-5. **For Minor Release Candidate (RC):** Run the following command:
-    ```
-    make minor-rc
-    ```
-   This will release a minor release candidate.
-
-6. **For Major Release Candidate (RC):** Run the following command:
-    ```
-    make major-rc
-    ```
-   This will release a major release candidate.
-
-## Q&A
-
-### How do I make a server-only or web app-only plugin?
-
-Simply delete the `server` or `webapp` folders and remove the corresponding sections from `plugin.json`. The build scripts will skip the missing portions automatically.
-
-### How do I include assets in the plugin bundle?
-
-Place them into the `assets` directory. To use an asset at runtime, build the path to your asset and open as a regular file:
-
-```go
-bundlePath, err := p.API.GetBundlePath()
-if err != nil {
-    return errors.Wrap(err, "failed to get bundle path")
-}
-
-profileImage, err := ioutil.ReadFile(filepath.Join(bundlePath, "assets", "profile_image.png"))
-if err != nil {
-    return errors.Wrap(err, "failed to read profile image")
-}
-
-if appErr := p.API.SetProfileImage(userID, profileImage); appErr != nil {
-    return errors.Wrap(err, "failed to set profile image")
-}
-```
-
-### How do I build the plugin with unminified JavaScript?
-Setting the `MM_DEBUG` environment variable will invoke the debug builds. The simplist way to do this is to simply include this variable in your calls to `make` (e.g. `make dist MM_DEBUG=1`).
+플러그인 업로드가 활성화된 Mattermost 서버라면 `mmctl` 또는 관리 콘솔에서 `dist/com.mattermost.pwdhelper-1.0.0.tar.gz`를 업로드해 설치하면 됩니다.
