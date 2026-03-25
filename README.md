@@ -54,16 +54,16 @@ go build -buildvcs=false -trimpath -o server/dist/plugin-windows-amd64.exe ./ser
 go run .\build\packager
 ```
 
-생성 파일:
+생성 파일 예시:
 
 ```text
-dist/com.mattermost.pwdhelper-1.0.0.tar.gz
+dist/com.mattermost.pwdhelper-<version>.tar.gz
 ```
 
 ## 실행 권한 보정
 
-Windows에서 tar.gz를 만들면 리눅스 실행 비트가 사라지는 문제가 자주 생깁니다. 이 저장소의 `build/packager`는 아카이브 안의 `server/dist/*` 파일을 강제로 `0755`로 기록하므로, Linux Mattermost 서버에 업로드했을 때 실행 권한 문제를 줄일 수 있습니다.
+Windows에서 tar.gz를 만들면 리눅스 실행 비트가 사라지는 문제가 자주 생깁니다. 이 저장소의 `build/packager`는 아카이브 안의 `server/dist/*` 파일을 강제로 `0755`로 기록하므로, Linux Mattermost 서버에 업로드했을 때 실행 권한 문제를 줄일 수 있습니다. 또한 `plugin.json`의 `server.executable`에 Linux 기본 실행 파일 경로를 함께 넣어 두어, `server.executables`를 충분히 활용하지 못하는 환경에서도 서버 바이너리를 찾을 수 있게 했습니다.
 
 ## 배포
 
-플러그인 업로드가 활성화된 Mattermost 서버라면 `mmctl` 또는 관리 콘솔에서 `dist/com.mattermost.pwdhelper-1.0.0.tar.gz`를 업로드해 설치하면 됩니다.
+플러그인 업로드가 활성화된 Mattermost 서버라면 `mmctl` 또는 관리 콘솔에서 `dist/com.mattermost.pwdhelper-<version>.tar.gz`를 업로드해 설치하면 됩니다.
