@@ -25,6 +25,9 @@ type Plugin struct {
 	logWatcherLock   sync.Mutex
 	logWatcherCancel context.CancelFunc
 	logWatcherWG     sync.WaitGroup
+
+	recentLogsLock sync.RWMutex
+	recentLogs     []string
 }
 
 // OnActivate is invoked when the plugin is activated. If an error is returned, the plugin will be deactivated.
@@ -40,3 +43,24 @@ func (p *Plugin) OnDeactivate() error {
 }
 
 // See https://developers.mattermost.com/extend/plugins/server/reference/
+
+// addRecentLog stores the matched raw log line up to 20 recent entries.
+func (p *Plugin) addRecentLog(line string) {
+	p.recentLogsLock.Lock()
+	defer p.recentLogsLock.Unlock()
+
+	p.recentLogs = append(p.recentLogs, line)
+	if len(p.recentLogs) > 20 {
+		p.recentLogs = p.recentLogs[len(p.recentLogs)-20:]
+	}
+}
+
+// getRecentLogs retrieves a copy of the recent logged lines.
+func (p *Plugin) getRecentLogs() []string {
+	p.recentLogsLock.RLock()
+	defer p.recentLogsLock.RUnlock()
+
+	copied := make([]string, len(p.recentLogs))
+	copy(copied, p.recentLogs)
+	return copied
+}

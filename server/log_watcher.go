@@ -167,18 +167,22 @@ func (p *Plugin) processLogLine(cfg *configuration, rawLine string) error {
 		return nil
 	}
 
-	var entry authFailureLogEntry
-	if err := json.Unmarshal([]byte(line), &entry); err != nil {
+	if !strings.Contains(strings.ToLower(line), strings.ToLower(cfg.MatchMessageSubstring)) {
 		return nil
 	}
 
-	if !strings.Contains(strings.ToLower(entry.Msg), strings.ToLower(cfg.MatchMessageSubstring)) {
+	// Save to recent logs buffer to be visible in the admin settings!
+	p.addRecentLog(time.Now().Format("2006-01-02 15:04:05") + " | " + line)
+
+	var entry authFailureLogEntry
+	if err := json.Unmarshal([]byte(line), &entry); err != nil {
+		p.API.LogDebug("Matched log line is not valid JSON; skipping email", "error", err.Error())
 		return nil
 	}
 
 	username := strings.TrimSpace(entry.Username)
 	if username == "" {
-		p.API.LogWarn("Matched authentication failure log entry without a username")
+		p.API.LogWarn("Matched authentication failure log entry without a username field")
 		return nil
 	}
 

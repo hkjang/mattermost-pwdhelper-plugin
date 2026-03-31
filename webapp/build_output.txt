@@ -1,0 +1,87 @@
+
+> build
+> webpack --mode=production
+
+assets by status 48.2 KiB [1m[32m[cached][39m[22m 1 asset
+orphan modules 79.3 KiB [1m[33m[orphan][39m[22m 24 modules
+runtime modules 221 bytes 1 module
+modules by path [1m./node_modules/core-js/internals/*.js[39m[22m 74.4 KiB
+  [1m./node_modules/core-js/internals/export.js[39m[22m 2.61 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  [1m./node_modules/core-js/internals/global.js[39m[22m 590 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  + 115 modules
+modules by path [1m./node_modules/core-js/modules/*.js[39m[22m 19.1 KiB
+  [1m./node_modules/core-js/modules/es.promise.js[39m[22m 332 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  [1m./node_modules/core-js/modules/es.promise.constructor.js[39m[22m 9.54 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  + 7 modules
+modules by path [1m./node_modules/react-is/[39m[22m 2.69 KiB
+  [1m./node_modules/react-is/index.js[39m[22m 196 bytes [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+  [1m./node_modules/react-is/cjs/react-is.production.min.js[39m[22m 2.49 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+[1m./src/index.tsx + 17 modules[39m[22m 71.5 KiB [1m[31m[not cacheable][39m[22m [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+[1m./node_modules/hoist-non-react-statics/dist/hoist-non-react-statics.cjs.js[39m[22m 2.68 KiB [1m[33m[built][39m[22m [1m[33m[code generated][39m[22m
+
+[1m[31mERROR[39m[22m in [1m./src/index.tsx[39m[22m [1m[32m5:0-32[39m[22m
+[1mModule [1m[31mnot found[39m[22m[1m: [1m[31mError[39m[22m[1m: Can't resolve 'manifest' in 'C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src'
+Did you miss the leading dot in 'resolve.extensions'? [1m[32mDid you mean '[".*",".js",".jsx",".ts",".tsx"]' instead of '["*",".js",".jsx",".ts",".tsx"]'?[39m[22m[1m[39m[22m
+resolve 'manifest' in 'C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src'
+  Parsed request is a module
+  using description file: C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\package.json (relative path: ./src)
+    Field 'browser' doesn't contain a valid alias configuration
+    resolve as module
+[1m[31m      C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\src doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\node_modules doesn't exist[39m[22m or is not a directory
+      looking for modules in C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src
+        single file module
+          using description file: C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\package.json (relative path: ./src/manifest)
+            no extension
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest doesn't exist[39m[22m
+            *
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest* doesn't exist[39m[22m
+            .js
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest.js doesn't exist[39m[22m
+            .jsx
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest.jsx doesn't exist[39m[22m
+            .ts
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest.ts doesn't exist[39m[22m
+            .tsx
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest.tsx doesn't exist[39m[22m
+[1m[31m        C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\src\manifest doesn't exist[39m[22m
+      looking for modules in C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules
+        single file module
+          using description file: C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\package.json (relative path: ./node_modules/manifest)
+            no extension
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest doesn't exist[39m[22m
+            *
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest* doesn't exist[39m[22m
+            .js
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest.js doesn't exist[39m[22m
+            .jsx
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest.jsx doesn't exist[39m[22m
+            .ts
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest.ts doesn't exist[39m[22m
+            .tsx
+              Field 'browser' doesn't contain a valid alias configuration
+[1m[31m              C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest.tsx doesn't exist[39m[22m
+[1m[31m        C:\Users\USER\projects\mattermost-pwdhelper-plugin\webapp\node_modules\manifest doesn't exist[39m[22m
+[1m[31m      C:\Users\USER\projects\mattermost-pwdhelper-plugin\src doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\USER\projects\mattermost-pwdhelper-plugin\node_modules doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\USER\projects\src doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\USER\projects\node_modules doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\USER\src doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\USER\node_modules doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\src doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\Users\node_modules doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\src doesn't exist[39m[22m or is not a directory
+[1m[31m      C:\node_modules doesn't exist[39m[22m or is not a directory
+
+webpack 5.95.0 compiled with [1m[31m1 error[39m[22m in 1124 ms

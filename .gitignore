@@ -6,6 +6,7 @@ server/manifest.go
 .gocache/
 .gotmp/
 tar_listing*.txt
+webapp_build.log
 
 # Mac
 .DS_Store
