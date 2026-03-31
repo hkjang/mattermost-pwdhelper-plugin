@@ -174,9 +174,15 @@ func (p *Plugin) processLogLine(cfg *configuration, rawLine string) error {
 	// Save to recent logs buffer to be visible in the admin settings!
 	p.addRecentLog(time.Now().Format("2006-01-02 15:04:05") + " | " + line)
 
+	// Extract JSON part by finding the first '{'
+	jsonPart := line
+	if idx := strings.Index(line, "{"); idx != -1 {
+		jsonPart = line[idx:]
+	}
+
 	var entry authFailureLogEntry
-	if err := json.Unmarshal([]byte(line), &entry); err != nil {
-		p.API.LogDebug("Matched log line is not valid JSON; skipping email", "error", err.Error())
+	if err := json.Unmarshal([]byte(jsonPart), &entry); err != nil {
+		p.API.LogDebug("Matched log line is not valid JSON; skipping email", "error", err.Error(), "jsonPart", jsonPart)
 		return nil
 	}
 
