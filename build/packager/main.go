@@ -66,11 +66,17 @@ func main() {
 		}
 	}
 	if manifest.HasServer() {
+		if err = writeDirectoryHeader(tarWriter, path.Join(rootPath, "server")); err != nil {
+			panic(err)
+		}
 		if err = addTree(tarWriter, filepath.Join("server", "dist"), path.Join(rootPath, "server", "dist")); err != nil {
 			panic(err)
 		}
 	}
 	if manifest.HasWebapp() {
+		if err = writeDirectoryHeader(tarWriter, path.Join(rootPath, "webapp")); err != nil {
+			panic(err)
+		}
 		if err = addTree(tarWriter, filepath.Join("webapp", "dist"), path.Join(rootPath, "webapp", "dist")); err != nil {
 			panic(err)
 		}

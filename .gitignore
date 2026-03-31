@@ -5,6 +5,7 @@ webapp/src/manifest.ts
 server/manifest.go
 .gocache/
 .gotmp/
+tar_listing*.txt
 
 # Mac
 .DS_Store
